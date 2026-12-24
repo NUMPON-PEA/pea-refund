@@ -112,6 +112,15 @@ const T={
     await p.keyboard.press(' ');
     if(await p.$eval('#importBox',e=>e.classList.contains('collapsed'))) throw new Error('Space ไม่กาง'); return 'ok';
   },
+  async wideScreen(b){
+    const p=await open(b,{width:1920,height:1000});
+    const r=await p.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();return {main:document.querySelector('main').getBoundingClientRect().width,form:g('formcol').width,cv:g('cv'),bar:g('actionBar').top}});
+    if(r.main<1820) throw new Error('main กว้างแค่ '+r.main);
+    if(r.form<750) throw new Error('ฟอร์มกว้างแค่ '+r.form);
+    const sc=await p.$eval('#sheetcol',e=>e.getBoundingClientRect().bottom); if(sc>r.bar+1) throw new Error('กรอบพรีวิวล้นใต้แถบปุ่ม '+sc+'>'+r.bar);
+    if(r.cv.width<850) throw new Error('A4 เล็กไป '+r.cv.width);
+    return JSON.stringify({form:Math.round(r.form),a4:Math.round(r.cv.width)});
+  },
   async staff(b){const p=await open(b); if(!(await p.textContent('#people')).includes('นายอำนาจ เกษรบัว')) throw new Error('ไม่มีรายชื่อจากฐาน'); return 'ok'},
 };
 (async()=>{
