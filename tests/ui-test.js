@@ -44,6 +44,52 @@ const T={
     if(p.errors.length||m.errors.length) throw new Error('JS error: '+p.errors.concat(m.errors)[0]);
     return 'ok';
   },
+  async tabs(b){
+    const p=await open(b); const vis=id=>p.$eval(id,e=>!e.hidden&&e.getBoundingClientRect().height>0);
+    await p.click('[data-main=records]'); if(!(await vis('#paneRecords'))||(await vis('#paneForm'))) throw new Error('แท็บข้อมูลไม่แสดง');
+    await p.click('[data-main=settings]'); if(!(await vis('#paneSettings'))) throw new Error('แท็บตั้งค่าไม่แสดง');
+    if(await p.$eval('[data-main=settings]',e=>e.getAttribute('aria-pressed'))!=='true') throw new Error('aria-pressed');
+    await p.click('[data-main=form]'); if(!(await vis('#paneForm'))) throw new Error('กลับแท็บกรอกไม่ได้'); return 'ok';
+  },
+  async topSearch(b){
+    const p=await open(b); await fillCust(p,'020011112222'); await p.click('#saveBtn'); await p.waitForTimeout(1200);
+    await p.click('[data-main=settings]');
+    await p.fill('#topSearch','0200111'); await p.waitForTimeout(200);
+    if(!(await p.isVisible('#topResults button'))) throw new Error('ไม่มีผลค้นหา');
+    await p.click('#topResults button'); await p.waitForTimeout(400);
+    if(!(await p.isVisible('#paneForm'))) throw new Error('ไม่กลับไปแท็บกรอก');
+    if(await p.inputValue('#f_cust')!=='020011112222') throw new Error('ไม่ได้เปิดข้อมูล');
+    if(await p.isVisible('#topResults')) throw new Error('ผลค้นหาไม่ปิด');
+    await p.fill('#topSearch','999999'); await p.waitForTimeout(200);
+    if(!(await p.textContent('#topResults')).includes('ไม่พบ')) throw new Error('ไม่แสดงไม่พบ');
+    await p.press('#topSearch','Escape'); if(await p.isVisible('#topResults')) throw new Error('Esc ไม่ปิด');
+    if(p.errors.length) throw new Error(p.errors[0]); return 'ok';
+  },
+  async openFromRecords(b){
+    const p=await open(b); await fillCust(p,'020011112222'); await p.click('#saveBtn'); await p.waitForTimeout(1200);
+    await p.click('[data-main=records]'); await p.click('#saved button[data-open]'); await p.waitForTimeout(400);
+    if(!(await p.isVisible('#paneForm'))) throw new Error('ไม่กลับไปแท็บกรอก');
+    if(await p.inputValue('#f_cust')!=='020011112222') throw new Error('ไม่ได้เปิดข้อมูล'); return 'ok';
+  },
+  async collapse(b){
+    const p=await open(b); const box='#importBox';
+    await p.click(box+'>legend'); if(!(await p.$eval(box,e=>e.classList.contains('collapsed')))) throw new Error('ไม่พับ');
+    await p.click(box+'>legend'); if(await p.$eval(box,e=>e.classList.contains('collapsed'))) throw new Error('ไม่กาง');
+    const fs="fieldset:has(#f_cust)"; await p.$eval('#clearBtn',e=>e.click()); await p.$eval('#clearBtn',e=>e.click()); await p.waitForTimeout(300);
+    await p.click(fs+'>legend'); if(!(await p.$eval(fs,e=>e.classList.contains('collapsed')))) throw new Error('กล่อง f_cust ไม่พับ');
+    await p.click('#saveBtn'); await p.waitForTimeout(300);
+    if(await p.$eval(fs,e=>e.classList.contains('collapsed'))) throw new Error('กล่องที่มี f_cust ยังพับอยู่หลังกดบันทึก');
+    if(await p.evaluate(()=>document.activeElement&&document.activeElement.id)!=='f_cust') throw new Error('ไม่ focus f_cust');
+    return 'ok';
+  },
+  async doneMark(b){
+    const p=await open(b); await p.$eval('#clearBtn',e=>e.click()); await p.$eval('#clearBtn',e=>e.click()); await p.waitForTimeout(300);
+    const fs="fieldset:has(#f_cust)", has=()=>p.$eval(fs,e=>!!e.querySelector(':scope>legend .done'));
+    if(await has()) throw new Error('มี ✓ ทั้งที่ยังไม่กรอก');
+    for(const el of await p.$$(fs+' input:not([type=checkbox]), '+fs+' select')){ if(!(await el.inputValue())) await el.fill('ทดสอบ').catch(()=>{}); }
+    await p.waitForTimeout(400); if(!(await has())) throw new Error('กรอกครบแล้วไม่มี ✓');
+    await p.fill('#f_cust',''); await p.waitForTimeout(400); if(await has()) throw new Error('ลบค่าแล้ว ✓ ไม่หาย'); return 'ok';
+  },
   async staff(b){const p=await open(b); if(!(await p.textContent('#people')).includes('นายอำนาจ เกษรบัว')) throw new Error('ไม่มีรายชื่อจากฐาน'); return 'ok'},
 };
 (async()=>{

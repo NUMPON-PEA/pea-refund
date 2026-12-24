@@ -613,7 +613,7 @@ function updateHint(){
   if(r){h.innerHTML='มีข้อมูลของหมายเลข '+esc(c)+' อยู่แล้ว การบันทึกจะแทนที่ข้อมูลเดิม <button type="button" id="openSame">เปิดข้อมูลเดิม</button>';$("openSame").onclick=function(){openRec(rid(c))}}
   else h.textContent="หมายเลข "+c+" ยังไม่เคยบันทึก";
 }
-function openRec(id){var r=recs[id]; if(!r) return; state=JSON.parse(JSON.stringify(r.state)); if(!Array.isArray(state.types)) state.types=BLANK.types.slice(); sample=false; build(); persist(); redraw(); updateHint(); toast("เปิดข้อมูลหมายเลข "+r.cust+" แล้ว"); tab("view")}
+function openRec(id){var r=recs[id]; if(!r) return; mainTab("form"); state=JSON.parse(JSON.stringify(r.state)); if(!Array.isArray(state.types)) state.types=BLANK.types.slice(); sample=false; build(); persist(); redraw(); updateHint(); toast("เปิดข้อมูลหมายเลข "+r.cust+" แล้ว"); tab("view")}
 $("q").addEventListener("input",renderList);
 $("saved").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
@@ -630,7 +630,7 @@ $("saved").addEventListener("click",function(e){
 $("saveBtn").onclick=function(){
   if(readOnly){toast("สิทธิ์ของคุณดูข้อมูลได้อย่างเดียว");return}
   var c=(state.cust||"").trim();
-  if(!c){toast("กรอกหมายเลขผู้ใช้ไฟก่อนบันทึก");tab("form");var f=$("f_cust");if(f)f.focus();return}
+  if(!c){toast("กรอกหมายเลขผู้ใช้ไฟก่อนบันทึก");tab("form");var f=$("f_cust");if(f){expandFor(f);f.focus()}return}
   var id=rid(c), existed=!!recs[id];
   var rec={cust:c,name:state.name||"",updated:Date.now(),state:JSON.parse(JSON.stringify(state))};
   var done=function(){
@@ -663,6 +663,7 @@ $("hist").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b||!b.dataset.hopen) return;
   var h=hist.filter(function(x){return x.id===b.dataset.hopen})[0]; if(!h) return;
   state=JSON.parse(JSON.stringify(h.state)); if(!Array.isArray(state.types)) state.types=BLANK.types.slice();
+  mainTab("form");
   sample=false; build(); persist(); redraw(); updateHint(); toast("เปิดข้อมูลเมื่อ "+fmtDT(h.at)+" แล้ว (กดบันทึกข้อมูลถ้าต้องการใช้เป็นฉบับล่าสุด)"); tab("view");
 });
 function useDb(x,note){
@@ -1115,6 +1116,49 @@ $("doc1").onclick=function(){switchDoc(1)}; $("doc2").onclick=function(){switchD
 
 /* ---------- แท็บมือถือ ---------- */
 function tab(t){document.body.dataset.tab=t;$("tabForm").setAttribute("aria-pressed",t==="form");$("tabView").setAttribute("aria-pressed",t==="view");window.scrollTo(0,0);redraw()}
+/* ---------- แท็บหลัก ค้นหาบนหัว กล่องพับได้ ---------- */
+function mainTab(name){
+  ["form","records","settings"].forEach(function(n){
+    var pane=$("pane"+n.charAt(0).toUpperCase()+n.slice(1)); if(pane) pane.hidden=(n!==name);
+    var b=document.querySelector('[data-main="'+n+'"]'); if(b) b.setAttribute("aria-pressed",n===name);
+  });
+  if(name==="form") redraw();
+  window.scrollTo(0,0);
+}
+$("mainTabs").addEventListener("click",function(e){var b=e.target.closest("[data-main]"); if(b) mainTab(b.dataset.main)});
+function hideTop(){$("topResults").hidden=true}
+function renderTop(){
+  var q=($("topSearch").value||"").trim().toLowerCase(), box=$("topResults");
+  if(!q){hideTop();return}
+  var a=recList().filter(function(r){return String(r.cust).toLowerCase().indexOf(q)>=0||String(r.name||"").toLowerCase().indexOf(q)>=0}).slice(0,8);
+  box.innerHTML=a.length?a.map(function(r){return '<button type="button" data-top="'+esc(rid(r.cust))+'"><b>'+esc(r.cust)+'</b> '+esc(r.name||"")+'<small>บันทึกล่าสุด '+esc(fmtTime(r.updated||Date.now()))+'</small></button>'}).join(""):'<p>ไม่พบหมายเลขหรือชื่อที่ค้นหา</p>';
+  box.hidden=false;
+}
+$("topSearch").addEventListener("input",renderTop);
+$("topSearch").addEventListener("focus",renderTop);
+$("topSearch").addEventListener("keydown",function(e){
+  if(e.key==="Escape"){hideTop();this.blur()}
+  if(e.key==="Enter"){var b=$("topResults").querySelector("button[data-top]"); if(b) b.click()}
+});
+$("topResults").addEventListener("click",function(e){var b=e.target.closest("button[data-top]"); if(!b) return; openRec(b.dataset.top); $("topSearch").value=""; hideTop()});
+document.addEventListener("click",function(e){if(!e.target.closest(".search")) hideTop()});
+function expandFor(el){var fs=el&&el.closest("fieldset"); while(fs){fs.classList.remove("collapsed"); fs=fs.parentElement&&fs.parentElement.closest("fieldset")}}
+document.addEventListener("click",function(e){var lg=e.target.closest("main fieldset>legend"); if(lg) lg.parentElement.classList.toggle("collapsed")});
+document.addEventListener("focusin",function(e){if(e.target.closest("fieldset.collapsed")) expandFor(e.target)});
+function updateDone(){
+  document.querySelectorAll("#formcol fieldset").forEach(function(fs){
+    var lg=fs.querySelector(":scope>legend"); if(!lg) return;
+    var els=[].slice.call(fs.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]),select")).filter(function(x){return !x.disabled});
+    var done=els.length>0&&els.every(function(x){return String(x.value||"").trim()!==""});
+    var mark=lg.querySelector(".done");
+    if(done&&!mark){mark=document.createElement("span"); mark.className="done"; mark.setAttribute("aria-label","กรอกครบแล้ว"); mark.textContent="✓"; lg.appendChild(mark)}
+    else if(!done&&mark) mark.remove();
+  });
+}
+var doneT=null; function queueDone(){clearTimeout(doneT); doneT=setTimeout(updateDone,120)}
+document.addEventListener("input",queueDone); document.addEventListener("change",queueDone);
+new MutationObserver(function(ms){ if(ms.some(function(m){return !(m.target.closest&&m.target.closest("legend"))})) queueDone() }).observe($("formcol"),{childList:true,subtree:true});
+queueDone();
 $("tabForm").onclick=function(){tab("form")}; $("tabView").onclick=function(){tab("view")};
 document.body.dataset.tab="form";
 
