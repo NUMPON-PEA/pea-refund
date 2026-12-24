@@ -41,7 +41,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;
 .results button:hover,.results button:focus-visible{background:var(--field)}
 .results small{display:block;color:var(--muted);font-size:12.5px}
 .results p{margin:0;padding:12px 14px;color:var(--muted)}
-.hlinks a{color:#fff;opacity:.85;font-size:13px}
 /* แท็บหลัก */
 .maintabs{display:flex;gap:4px;padding:0 max(20px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:15}
 .maintabs button{border:0;border-radius:0;background:transparent;padding:12px 18px;font-size:15px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -119,7 +118,6 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 @media (max-width:860px){
   #appbar{gap:10px;position:static}
   .search{max-width:none;flex-basis:100%;order:3}
-  .hlinks{display:none}
   .maintabs{position:static}
   .maintabs button{flex:1;padding:10px 6px}
   .wrap{grid-template-columns:minmax(0,1fr)}
@@ -147,7 +145,6 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
     <input id="topSearch" type="search" placeholder="ค้นหาหมายเลขผู้ใช้ไฟ หรือชื่อ" autocomplete="off" aria-label="ค้นหาข้อมูลที่บันทึกไว้">
     <div class="results" id="topResults" hidden></div>
   </div>
-  <div class="hlinks"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdpFZoExd6hejxpUrCX1GMwoFHRrZwlQWH-CmX-w-ASvOFyzw/viewform" target="_blank" rel="noopener">เปิดฟอร์ม Google เดิม</a></div>
 </header>
 <nav class="maintabs" id="mainTabs" aria-label="เมนูหลัก">
   <button type="button" data-main="form" aria-pressed="true">กรอกคำร้อง</button>
