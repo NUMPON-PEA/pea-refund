@@ -33,6 +33,17 @@ const T={
     await p.$eval('#saved button[data-del]',e=>e.click()); await p.$eval('#saved button[data-del]',e=>e.click()); await p.waitForTimeout(1200);
     if(p.store['records|020011112222']) throw new Error('ลบไม่สำเร็จ'); return 'ok';
   },
+  async layout(b){
+    const p=await open(b);
+    for(const s of ['#appbar','#topSearch','#mainTabs','#actionBar']) if(!(await p.$(s))) throw new Error('ไม่มี '+s);
+    for(const s of ['#saveBtn','#pdfBtn','#bothBtn','#newBtn']) if(!(await inView(p,s))) throw new Error(s+' ไม่อยู่ในจอ 1366x768');
+    if(!(await p.$eval('#actionBar',e=>e.contains(document.getElementById('saveBtn'))))) throw new Error('saveBtn ไม่อยู่ในแถบปุ่มล่าง');
+    const m=await open(b,{width:390,height:844}); await m.click('#tabView'); await m.waitForTimeout(300);
+    if(!(await m.$eval('#cv',e=>e.getBoundingClientRect().height>0))) throw new Error('มือถือ: ดูแบบฟอร์มไม่ขึ้น');
+    if(!(await inView(m,'#saveBtn'))) throw new Error('มือถือ: ปุ่มบันทึกไม่อยู่ในจอ');
+    if(p.errors.length||m.errors.length) throw new Error('JS error: '+p.errors.concat(m.errors)[0]);
+    return 'ok';
+  },
   async staff(b){const p=await open(b); if(!(await p.textContent('#people')).includes('นายอำนาจ เกษรบัว')) throw new Error('ไม่มีรายชื่อจากฐาน'); return 'ok'},
 };
 (async()=>{

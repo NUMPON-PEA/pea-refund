@@ -8,98 +8,162 @@ img{max-width:100%}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sarabun:wght@400;700&display=swap">
 <style>
-/* Layout: ฟอร์มกรอกข้อมูลซ้าย + พรีวิว A4 ติดขอบขวา (จอแคบ: สลับแท็บ) */
+/* สไตล์ กฟภ.: แถบหัวม่วง-ทอง · แท็บหลัก · ฟอร์มซ้าย + พรีวิว A4 ขวา · แถบปุ่มติดล่างจอ */
 :root{
-  --bg:#eef0f3; --panel:#ffffff; --ink:#1b2430; --muted:#5d6877; --line:#d5dae1;
-  --accent:#1f4e79; --accent-ink:#ffffff; --signal:#c46a00; --ok:#1f7a4d; --sheet:#cfd4db;
-  --field:#f6f7f9;
+  --pea:#4a1f7a; --pea2:#6b2fa3; --gold:#f2a900; --gold-ink:#2b1a00;
+  --bg:#f4f1f8; --panel:#ffffff; --ink:#1e1530; --muted:#5f5872; --line:#ddd6e8;
+  --accent:#6b2fa3; --accent-ink:#ffffff; --signal:#b45f00; --ok:#1f7a4d; --sheet:#e6e0ef; --field:#faf8fd;
+  --r:10px; --shadow:0 1px 2px rgba(40,20,70,.06),0 4px 16px rgba(40,20,70,.06);
   --ui:"IBM Plex Sans Thai","Sarabun",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12161c; --panel:#1b222b; --ink:#e7ebf0; --muted:#98a3b1; --line:#2f3946; --accent:#6fb0ee; --accent-ink:#0c1520; --signal:#f0a24a; --ok:#58c58f; --sheet:#0b0e12; --field:#222b36; color-scheme:dark}}
+  --bg:#15111c; --panel:#1f1928; --ink:#ece7f4; --muted:#a79fb6; --line:#352c43; --accent:#b58ae6; --accent-ink:#1a1024;
+  --signal:#f0a24a; --ok:#58c58f; --sheet:#0f0c14; --field:#271f32; --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#12161c; --panel:#1b222b; --ink:#e7ebf0; --muted:#98a3b1; --line:#2f3946; --accent:#6fb0ee; --accent-ink:#0c1520; --signal:#f0a24a; --ok:#58c58f; --sheet:#0b0e12; --field:#222b36; color-scheme:dark}
+  --bg:#15111c; --panel:#1f1928; --ink:#ece7f4; --muted:#a79fb6; --line:#352c43; --accent:#b58ae6; --accent-ink:#1a1024;
+  --signal:#f0a24a; --ok:#58c58f; --sheet:#0f0c14; --field:#271f32; --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 88px}
-header{max-width:1240px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
-h1{font-size:22px;line-height:1.25;margin:0;font-weight:600;text-wrap:balance}
-header p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.hlinks a{color:var(--accent);font-size:13px}
-.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;align-items:start}
-.formcol{display:flex;flex-direction:column;gap:12px;min-width:0}
-.notice{background:color-mix(in srgb,var(--signal) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--signal) 45%,var(--line));padding:10px 12px;border-radius:6px;font-size:13px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-fieldset{border:1px solid var(--line);background:var(--panel);border-radius:6px;margin:0;padding:12px 14px 14px;min-width:0}
-legend{font-weight:600;font-size:14px;padding:0 6px;color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.55;margin:0;padding:0 0 96px}
+/* แถบหัว */
+#appbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  padding:10px max(20px,env(safe-area-inset-right,0px)) 10px max(20px,env(safe-area-inset-left,0px));
+  background:linear-gradient(100deg,var(--pea) 0%,var(--pea2) 100%);color:#fff;border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--pea);flex:none}
+.brand b{display:block;font-size:18px;font-weight:600;line-height:1.2}
+.brand small{display:block;font-size:13px;opacity:.85}
+.search{position:relative;flex:1;max-width:520px;margin-left:auto}
+.search input{width:100%;border:0;border-radius:999px;padding:10px 18px;font-size:15px;background:rgba(255,255,255,.95);color:#1e1530}
+.search input::placeholder{color:#7a7290}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 28px rgba(30,10,60,.25);overflow:hidden}
+.results button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 14px;background:transparent}
+.results button:last-child{border-bottom:0}
+.results button:hover,.results button:focus-visible{background:var(--field)}
+.results small{display:block;color:var(--muted);font-size:12.5px}
+.results p{margin:0;padding:12px 14px;color:var(--muted)}
+.hlinks a{color:#fff;opacity:.85;font-size:13px}
+/* แท็บหลัก */
+.maintabs{display:flex;gap:4px;padding:0 max(20px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:15}
+.maintabs button{border:0;border-radius:0;background:transparent;padding:12px 18px;font-size:15px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.maintabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--gold)}
+main{max-width:1320px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.pane.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+/* เลือกแบบฟอร์ม */
+.doctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.doctabs button{padding:12px 14px;text-align:left;line-height:1.35;border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow)}
+.doctabs button small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.doctabs button[aria-pressed="true"]{background:var(--pea2);color:#fff;border-color:var(--pea2);box-shadow:inset 0 -3px 0 var(--gold)}
+.doctabs button[aria-pressed="true"] small{color:#fff;opacity:.85}
+.wrap{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:22px;align-items:start}
+.formcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sheetcol{position:sticky;top:124px;min-width:0}
+/* กล่องหัวข้อ */
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);margin:0;padding:6px 16px 16px;min-width:0;box-shadow:var(--shadow)}
+legend{font-weight:600;font-size:15px;padding:0 8px;color:var(--accent);cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+legend::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px -2px 0;transition:transform .15s}
+fieldset.collapsed>legend::before{transform:rotate(-45deg);margin-bottom:2px}
+fieldset.collapsed{padding-bottom:4px}
+fieldset.collapsed>:not(legend){display:none!important}
+legend .done{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px}
+.notice{background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid color-mix(in srgb,var(--gold) 60%,var(--line));padding:10px 14px;border-radius:var(--r);font-size:14px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 .grid .full{grid-column:1/-1}
-label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted);min-width:0}
 label b{color:var(--signal);font-weight:600}
-input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-width:0;width:100%;font-size:15px}
-input:focus-visible,select:focus-visible,button:focus-visible,.chk:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0;width:100%;font-size:15px;min-height:42px}
+textarea{resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chk:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 .checks{display:grid;gap:6px}
-.chk{display:flex;flex-direction:row;align-items:flex-start;gap:9px;color:var(--ink);font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--field);cursor:pointer}
-.chk input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
-.chk.on{border-color:var(--accent)}
-.sheetcol{position:sticky;top:max(12px,env(safe-area-inset-top,0px));min-width:0}
+.chk{display:flex;flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-size:14.5px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer}
+.chk input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.chk.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--field))}
+/* ปุ่ม */
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-button{font:inherit;font-size:14px;font-weight:500;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;cursor:pointer}
+button{font:inherit;font-size:14.5px;font-weight:500;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;cursor:pointer;min-height:40px}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button:hover{filter:brightness(.96)}
 button:disabled{opacity:.5;cursor:default}
-.sheet{background:var(--sheet);padding:12px;border-radius:6px;overflow:hidden}
-canvas{display:block;width:100%;height:auto;aspect-ratio:210/297;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.hint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+/* พรีวิว */
+.sheet{background:var(--sheet);padding:14px;border-radius:var(--r);overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:210/297;background:#fff;box-shadow:0 2px 12px rgba(30,10,60,.25)}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0}
+/* รายการ */
 .saved{display:flex;flex-direction:column;gap:6px}
-.saved .row{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:5px;padding:6px 10px;background:var(--field);font-size:14px}
+.saved .row{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--field);font-size:14.5px}
 .saved .row span{min-width:0;overflow-wrap:anywhere}
 .saved .row div{display:flex;gap:6px;flex:none}
-.saved button{padding:4px 10px;font-size:13px}
+.saved button{padding:4px 12px;font-size:13.5px;min-height:32px}
+.saved .row small{display:block;color:var(--muted)}
 .people{display:grid;gap:14px}
-.people h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:500}
+.people h3{font-size:13.5px;margin:0 0 6px;color:var(--muted);font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--field);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px}
-.chip button{border:0;background:transparent;padding:0 8px;font-size:16px;line-height:1.4;color:var(--muted)}
+.chip button{border:0;background:transparent;padding:0 8px;font-size:16px;line-height:1.4;color:var(--muted);min-height:0}
 .addrow{display:flex;gap:8px}
 .addrow input{flex:1}
-.savehint{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
-.savehint button{padding:3px 10px;font-size:13px}
-.saved .row small{display:block;color:var(--muted)}
+.savehint{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
+.savehint button{padding:3px 10px;font-size:13px;min-height:30px}
 input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
-.doctabs{max-width:1240px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.doctabs button{padding:10px 12px;text-align:left;line-height:1.35}
-.doctabs button small{display:block;font-weight:400;color:inherit;opacity:.8;font-size:12px}
-.doctabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:5px;padding:7px 9px;width:100%;resize:vertical}
-textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.empty{color:var(--muted);font-size:13px;margin:0}
+.empty{color:var(--muted);font-size:13.5px;margin:0}
+/* แถบปุ่มล่าง */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;justify-content:space-between;
+  background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(30,10,60,.08);
+  padding:10px max(20px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.actionbar .hint{margin:0;flex:1;min-width:220px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions #saveBtn{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600;padding-inline:22px}
+.actions #pdfBtn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tabs{display:none}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 70px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:14px;max-width:calc(100% - 32px);z-index:30}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 80px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;max-width:calc(100% - 32px);z-index:30}
+@media (max-width:1100px){.pane.cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){
+  #appbar{gap:10px;position:static}
+  .search{max-width:none;flex-basis:100%;order:3}
+  .hlinks{display:none}
+  .maintabs{position:static}
+  .maintabs button{flex:1;padding:10px 6px}
   .wrap{grid-template-columns:minmax(0,1fr)}
   .sheetcol{position:static}
   body[data-tab="form"] .sheetcol{display:none}
   body[data-tab="view"] .formcol{display:none}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));gap:8px;z-index:20}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
   .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .doctabs{grid-template-columns:1fr}
+  .actionbar .hint{display:none}
+  .actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .actions button{padding:8px 6px;font-size:13.5px;white-space:nowrap}
+  body{padding-bottom:130px}
 }
-@media (max-width:760px){.doctabs{grid-template-columns:1fr}}
 @media (max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<header>
-  <div>
-    <h1>แบบฟอร์มคำร้องขอถอนคืนค่าประกัน</h1>
-    <p>กรอกข้อมูลแล้วดูผลบนแบบฟอร์ม A4 จริง จากนั้นส่งออกเป็น PDF หรือรูปภาพ</p>
+<header id="appbar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 13.5h6.2L9 22l10-12.2h-6.3z"/></svg></span>
+    <div><b>การไฟฟ้าส่วนภูมิภาค</b><small>สาขาจอมพระ · คำร้องขอถอนคืนค่าประกัน</small></div>
+  </div>
+  <div class="search" role="search">
+    <input id="topSearch" type="search" placeholder="ค้นหาหมายเลขผู้ใช้ไฟ หรือชื่อ" autocomplete="off" aria-label="ค้นหาข้อมูลที่บันทึกไว้">
+    <div class="results" id="topResults" hidden></div>
   </div>
   <div class="hlinks"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdpFZoExd6hejxpUrCX1GMwoFHRrZwlQWH-CmX-w-ASvOFyzw/viewform" target="_blank" rel="noopener">เปิดฟอร์ม Google เดิม</a></div>
 </header>
-
+<nav class="maintabs" id="mainTabs" aria-label="เมนูหลัก">
+  <button type="button" data-main="form" aria-pressed="true">กรอกคำร้อง</button>
+  <button type="button" data-main="records" aria-pressed="false">ข้อมูลที่บันทึก</button>
+  <button type="button" data-main="settings" aria-pressed="false">ตั้งค่า</button>
+</nav>
+<main>
+<section class="pane" id="paneForm">
 <div class="doctabs" role="group" aria-label="เลือกแบบฟอร์ม">
   <button type="button" id="doc1" aria-pressed="true">แบบที่ 1 คำร้องขอถอนคืนค่าประกัน<small>ดึงข้อมูลมาใช้ในแบบที่ 2 ให้อัตโนมัติ</small></button>
   <button type="button" id="doc2" aria-pressed="false">แบบที่ 2 หนังสือรับรองใบเสร็จเงินประกันสูญหาย<small>ใช้ชื่อ เลขที่ใบเสร็จ วันที่ และจำนวนเงินจากแบบที่ 1</small></button>
   <button type="button" id="doc3" aria-pressed="false">แบบที่ 3 ขอให้จ่ายเงินโดยโอนเข้าบัญชีเงินฝาก<small>ใช้ข้อมูลผู้ร้องขอและจำนวนเงินประกันร่วมกัน</small></button>
 </div>
+<nav class="tabs" aria-label="สลับมุมมอง">
+  <button type="button" id="tabForm" aria-pressed="true">กรอกข้อมูล</button>
+  <button type="button" id="tabView" aria-pressed="false">ดูแบบฟอร์ม</button>
+</nav>
 <div class="wrap">
   <div class="formcol" id="formcol">
     <div class="notice" id="sampleNote"><span>ตอนนี้เป็นข้อมูลตัวอย่าง กดล้างฟอร์มเพื่อเริ่มกรอกข้อมูลจริง</span><button type="button" id="clearBtn">ล้างฟอร์ม</button></div>
@@ -123,39 +187,45 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <div id="form3Fields" style="display:contents" hidden>
     <div id="sections3" style="display:contents"></div>
     </div>
-    <fieldset><legend>รายชื่อ ผจก. และ พชง.</legend>
-      <div class="people" id="people"></div>
-    </fieldset>
-    <fieldset><legend>ข้อมูลที่บันทึกไว้ (ตามหมายเลขผู้ใช้ไฟ)</legend>
-      <div class="bar"><button type="button" class="primary" id="saveBtn">บันทึกข้อมูล</button></div>
-      <p class="hint savehint" id="saveHint"></p>
+  </div>
+  <div class="sheetcol" id="sheetcol">
+    <div class="sheet"><div class="sheet"><canvas id="cv" width="1654" height="2339" role="img" aria-label="พรีวิวแบบฟอร์มคำร้องขอถอนคืนค่าประกัน"></canvas></div></div>
+    <p class="hint" id="exportHint">ผลลัพธ์ตรงกับแบบฟอร์มต้นฉบับ ขนาด A4 พิมพ์จากไฟล์ PDF ที่บันทึกได้ทันที</p>
+  </div>
+</div>
+</section>
+<section class="pane cols" id="paneRecords" hidden>
+<fieldset><legend>ข้อมูลที่บันทึกไว้ (ตามหมายเลขผู้ใช้ไฟ)</legend>
       <label>ค้นหาด้วยหมายเลขผู้ใช้ไฟหรือชื่อ<input id="q" autocomplete="off"></label>
       <div class="saved" id="saved"></div>
-      <div class="bar" id="backupBar" style="margin:10px 0 0" hidden><button type="button" id="bkExport">ส่งออกข้อมูลสำรอง (.json)</button><button type="button" id="bkImport">นำเข้าข้อมูลสำรอง</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-      <div class="bar" id="migBar" style="margin:10px 0 0" hidden><button type="button" id="migBtn">ย้ายข้อมูลที่เก็บในเครื่องนี้ขึ้นเซิร์ฟเวอร์</button></div>
-      <p class="hint" id="storeNote"></p>
     </fieldset>
-    <fieldset><legend>สมุดประวัติ</legend>
+<fieldset><legend>สมุดประวัติ</legend>
       <p class="hint savehint" id="histHint"></p>
       <div class="bar"><button type="button" id="histAll" aria-pressed="false">แสดงทุกหมายเลข</button></div>
       <div class="saved" id="hist"></div>
     </fieldset>
-  </div>
-  <div class="sheetcol" id="sheetcol">
-    <div class="bar">
-      <button type="button" class="primary" id="pdfBtn">ส่งออก PDF</button>
-      <button type="button" id="newBtn">เริ่มรายการใหม่</button>
-      <button type="button" id="bothBtn">ส่งออก PDF ทั้ง 3 แบบ</button>
-      <button type="button" id="pngBtn">บันทึกเป็นรูป PNG</button>
-    </div>
-    <div class="sheet"><canvas id="cv" width="1654" height="2339" role="img" aria-label="พรีวิวแบบฟอร์มคำร้องขอถอนคืนค่าประกัน"></canvas></div>
-    <p class="hint" id="exportHint">ผลลัพธ์ตรงกับแบบฟอร์มต้นฉบับ ขนาด A4 พิมพ์จากไฟล์ PDF ที่บันทึกได้ทันที</p>
+</section>
+<section class="pane cols" id="paneSettings" hidden>
+<fieldset><legend>รายชื่อ ผจก. และ พชง.</legend>
+      <div class="people" id="people"></div>
+    </fieldset>
+<fieldset><legend>ข้อมูลและการสำรอง</legend>
+  <p class="hint" id="storeNote"></p>
+  <div class="bar" id="backupBar" style="margin:10px 0 0" hidden><button type="button" id="bkExport">ส่งออกข้อมูลสำรอง (.json)</button><button type="button" id="bkImport">นำเข้าข้อมูลสำรอง</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <div class="bar" id="migBar" style="margin:10px 0 0" hidden><button type="button" id="migBtn">ย้ายข้อมูลที่เก็บในเครื่องนี้ขึ้นเซิร์ฟเวอร์</button></div>
+</fieldset>
+</section>
+</main>
+<div class="actionbar" id="actionBar">
+  <p class="hint savehint" id="saveHint"></p>
+  <div class="actions">
+    <button type="button" class="primary" id="saveBtn">บันทึกข้อมูล</button>
+    <button type="button" id="pdfBtn">ส่งออก PDF</button>
+    <button type="button" id="bothBtn">PDF ทั้ง 3 แบบ</button>
+    <button type="button" id="pngBtn">รูป PNG</button>
+    <button type="button" id="newBtn">เริ่มรายการใหม่</button>
   </div>
 </div>
-<nav class="tabs" aria-label="สลับมุมมอง">
-  <button type="button" id="tabForm" aria-pressed="true">กรอกข้อมูล</button>
-  <button type="button" id="tabView" aria-pressed="false">ดูแบบฟอร์ม</button>
-</nav>
 <div class="toast" id="toast" hidden></div>
 
 <script>
