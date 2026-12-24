@@ -129,10 +129,11 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
   .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .doctabs{grid-template-columns:1fr}
-  .actionbar .hint{display:none}
+  .actionbar .hint{flex-basis:100%;min-width:0;font-size:12.5px}
+  .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
   .actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
   .actions button{padding:8px 6px;font-size:13.5px;white-space:nowrap}
-  body{padding-bottom:130px}
+  body{padding-bottom:170px}
 }
 @media (max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -189,7 +190,7 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
     </div>
   </div>
   <div class="sheetcol" id="sheetcol">
-    <div class="sheet"><div class="sheet"><canvas id="cv" width="1654" height="2339" role="img" aria-label="พรีวิวแบบฟอร์มคำร้องขอถอนคืนค่าประกัน"></canvas></div></div>
+    <div class="sheet"><canvas id="cv" width="1654" height="2339" role="img" aria-label="พรีวิวแบบฟอร์มคำร้องขอถอนคืนค่าประกัน"></canvas></div>
     <p class="hint" id="exportHint">ผลลัพธ์ตรงกับแบบฟอร์มต้นฉบับ ขนาด A4 พิมพ์จากไฟล์ PDF ที่บันทึกได้ทันที</p>
   </div>
 </div>
@@ -630,7 +631,7 @@ $("saved").addEventListener("click",function(e){
 $("saveBtn").onclick=function(){
   if(readOnly){toast("สิทธิ์ของคุณดูข้อมูลได้อย่างเดียว");return}
   var c=(state.cust||"").trim();
-  if(!c){toast("กรอกหมายเลขผู้ใช้ไฟก่อนบันทึก");tab("form");var f=$("f_cust");if(f){expandFor(f);f.focus()}return}
+  if(!c){toast("กรอกหมายเลขผู้ใช้ไฟก่อนบันทึก");tab("form");mainTab("form");var f=$("f_cust");if(f){expandFor(f);f.focus()}return}
   var id=rid(c), existed=!!recs[id];
   var rec={cust:c,name:state.name||"",updated:Date.now(),state:JSON.parse(JSON.stringify(state))};
   var done=function(){
@@ -1142,10 +1143,17 @@ $("topSearch").addEventListener("keydown",function(e){
 });
 $("topResults").addEventListener("click",function(e){var b=e.target.closest("button[data-top]"); if(!b) return; openRec(b.dataset.top); $("topSearch").value=""; hideTop()});
 document.addEventListener("click",function(e){if(!e.target.closest(".search")) hideTop()});
-function expandFor(el){var fs=el&&el.closest("fieldset"); while(fs){fs.classList.remove("collapsed"); fs=fs.parentElement&&fs.parentElement.closest("fieldset")}}
-document.addEventListener("click",function(e){var lg=e.target.closest("main fieldset>legend"); if(lg) lg.parentElement.classList.toggle("collapsed")});
+function expandFor(el){var fs=el&&el.closest("fieldset"); while(fs){fs.classList.remove("collapsed"); var lg=fs.querySelector(":scope>legend"); if(lg) lg.setAttribute("aria-expanded","true"); fs=fs.parentElement&&fs.parentElement.closest("fieldset")}}
+function toggleBox(lg){var fs=lg.parentElement; fs.classList.toggle("collapsed"); lg.setAttribute("aria-expanded",!fs.classList.contains("collapsed"))}
+function prepLegends(){document.querySelectorAll("main fieldset>legend").forEach(function(lg){
+  if(lg.tabIndex!==0){lg.tabIndex=0; lg.setAttribute("role","button")}
+  var ex=String(!lg.parentElement.classList.contains("collapsed")); if(lg.getAttribute("aria-expanded")!==ex) lg.setAttribute("aria-expanded",ex);
+})}
+document.addEventListener("click",function(e){var lg=e.target.closest("main fieldset>legend"); if(lg) toggleBox(lg)});
+document.addEventListener("keydown",function(e){var lg=e.target.closest&&e.target.closest("main fieldset>legend"); if(lg&&e.target===lg&&(e.key==="Enter"||e.key===" ")){e.preventDefault(); toggleBox(lg)}});
 document.addEventListener("focusin",function(e){if(e.target.closest("fieldset.collapsed")) expandFor(e.target)});
 function updateDone(){
+  prepLegends();
   document.querySelectorAll("#formcol fieldset").forEach(function(fs){
     var lg=fs.querySelector(":scope>legend"); if(!lg) return;
     var els=[].slice.call(fs.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]),select")).filter(function(x){return !x.disabled});

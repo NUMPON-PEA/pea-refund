@@ -90,6 +90,28 @@ const T={
     await p.waitForTimeout(400); if(!(await has())) throw new Error('กรอกครบแล้วไม่มี ✓');
     await p.fill('#f_cust',''); await p.waitForTimeout(400); if(await has()) throw new Error('ลบค่าแล้ว ✓ ไม่หาย'); return 'ok';
   },
+  async mobileSaveHint(b){
+    const m=await open(b,{width:390,height:844}); await fillCust(m,'020011112222'); await m.click('#saveBtn'); await m.waitForTimeout(1200);
+    await fillCust(m,'020011112222'); await m.waitForTimeout(300);
+    if(!(await m.isVisible('#saveHint'))) throw new Error('มือถือ: ไม่เห็นคำเตือนข้อมูลซ้ำ');
+    if(!(await m.isVisible('#openSame'))) throw new Error('มือถือ: ไม่เห็นปุ่มเปิดข้อมูลเดิม'); return 'ok';
+  },
+  async saveFromOtherTab(b){
+    const p=await open(b); await p.$eval('#clearBtn',e=>e.click()); await p.$eval('#clearBtn',e=>e.click());
+    await p.click('[data-main=settings]'); await p.click('#saveBtn'); await p.waitForTimeout(300);
+    if(!(await p.isVisible('#paneForm'))) throw new Error('ไม่กลับไปแท็บกรอก');
+    if(await p.evaluate(()=>document.activeElement&&document.activeElement.id)!=='f_cust') throw new Error('ไม่ focus f_cust'); return 'ok';
+  },
+  async singleSheet(b){const p=await open(b); const n=await p.$$eval('.sheet .sheet',e=>e.length); if(n) throw new Error('.sheet ซ้อนกัน'); return 'ok'},
+  async legendKeyboard(b){
+    const p=await open(b), lg='#importBox>legend';
+    if(await p.$eval(lg,e=>e.tabIndex)!==0) throw new Error('legend โฟกัสด้วย Tab ไม่ได้');
+    if(await p.$eval(lg,e=>e.getAttribute('aria-expanded'))!=='true') throw new Error('ไม่มี aria-expanded');
+    await p.focus(lg); await p.keyboard.press('Enter');
+    if(!(await p.$eval('#importBox',e=>e.classList.contains('collapsed')))||await p.$eval(lg,e=>e.getAttribute('aria-expanded'))!=='false') throw new Error('Enter ไม่พับ');
+    await p.keyboard.press(' ');
+    if(await p.$eval('#importBox',e=>e.classList.contains('collapsed'))) throw new Error('Space ไม่กาง'); return 'ok';
+  },
   async staff(b){const p=await open(b); if(!(await p.textContent('#people')).includes('นายอำนาจ เกษรบัว')) throw new Error('ไม่มีรายชื่อจากฐาน'); return 'ok'},
 };
 (async()=>{
